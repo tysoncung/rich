@@ -35,3 +35,16 @@ def test_new_lines():
     assert file.getvalue() == "-\n"
     file_proxy.flush()
     assert file.getvalue() == "-\n-\n"
+
+
+def test_isatty():
+    """FileProxy.isatty() should delegate to the proxied file."""
+    file = io.StringIO()
+    console = Console(file=file)
+    file_proxy = FileProxy(console, file)
+    # StringIO.isatty() returns False
+    assert file_proxy.isatty() is False
+
+    # With sys.stdout (which may or may not be a tty), ensure delegation
+    stdout_proxy = FileProxy(console, sys.stdout)
+    assert stdout_proxy.isatty() == sys.stdout.isatty()
